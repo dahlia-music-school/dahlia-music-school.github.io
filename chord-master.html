@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>コードネームマスター ～メジャーコード編～ | ダリアミュージックスクール</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{
+  --bg1:#ffe0ec;--bg2:#fff1dc;--bg3:#e4eeff;--dot:#ffffff99;--surface:#fffafc;--ink:#3b2a35;--muted:#8a6f7d;--line:#f2bfd2;
+  --accent:#d6457a;--accent-ink:#fff;--soft:#ffeaf2;--keyOn:#ffa9c8;--ok:#2f9e6b;--ng:#d6453d;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;line-height:1.6;
+  background:radial-gradient(circle at 12px 12px,var(--dot) 3px,transparent 4px) 0 0/28px 28px,linear-gradient(135deg,var(--bg1),var(--bg2) 50%,var(--bg3));background-attachment:fixed}
+main{max-width:1000px;margin:0 auto;padding:12px 14px 20px}
+.back{display:inline-block;font-size:.82rem;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+header{text-align:center;padding:2px 0 10px}
+.brand{font-size:.95rem;font-weight:700;letter-spacing:.34em;color:var(--accent);margin:0}
+h1{font-size:clamp(1.45rem,4.5vw,2.1rem);margin:2px 0 0;line-height:1.3;letter-spacing:.04em}
+.sub{margin:0;color:var(--muted);font-size:.9rem}
+button{font:inherit;color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.seg{display:grid;gap:0;background:var(--surface);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:9px 4px;cursor:pointer;font-weight:700;font-size:.9rem;line-height:1.3}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#modes{grid-template-columns:repeat(3,1fr);margin-bottom:8px}
+#levels{grid-template-columns:repeat(5,1fr)}
+#levels button{font-size:.78rem}
+.lvdesc{text-align:center;margin:6px 0 10px;font-size:.9rem;color:var(--muted)}
+.pick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 12px}
+.pick button{min-width:58px;padding:9px 12px;font-weight:700;font-size:1.05rem;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.pick button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stage{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:820px){.stage{grid-template-columns:330px 1fr;align-items:start}}
+.card{background:var(--surface);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:12px}
+#symbol{text-align:center;font-size:clamp(2.6rem,9vw,3.6rem);font-weight:700;line-height:1.15;color:var(--accent);min-height:1.2em}
+.score{text-align:center;font-size:.88rem;color:var(--muted);min-height:1.4em}
+.staffbox{width:100%;max-width:300px;aspect-ratio:170/178;margin:4px auto 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.9rem;color:var(--muted)}
+.staffbox svg{display:block;width:100%;height:100%}
+#notes{text-align:center;font-weight:700;min-height:1.7em;margin-top:6px}
+#kb{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#kb rect{cursor:pointer}
+.wk{fill:#fff;stroke:#b79aa9}.wk.on{fill:var(--keyOn)}.wk.bad{fill:#ffb3a8}
+.bk{fill:#3a2a33;stroke:#3a2a33}.bk.on{fill:var(--accent)}.bk.bad{fill:var(--ng)}
+#kb text{pointer-events:none;font-family:inherit;font-weight:700;text-anchor:middle}
+.hint{font-size:.82rem;color:var(--muted);margin:8px 0 6px;text-align:center}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:6px 0}
+.answers button{padding:14px 0;font-weight:700;font-size:1.2rem;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.answers button:active,.pick button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+#fb{text-align:center;font-weight:700;font-size:1.05rem;min-height:2.2rem;margin:8px 0 2px}
+#fb.ok{color:var(--ok)}#fb.ng{color:var(--ng)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn{flex:1 1 120px;padding:13px 10px;font-weight:700;font-size:1rem;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+footer{text-align:center;padding:20px 0 6px;font-size:.78rem;letter-spacing:.2em;color:var(--muted)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+ruby{ruby-align:center}rt{font-size:.58em;font-weight:500;letter-spacing:0;line-height:1;color:inherit;opacity:.85}
+body{line-height:1.9}h1,h2,h3{line-height:1.6}.seg button,button{line-height:1.7}
+.msg{margin:0;padding:0 12px;text-align:center}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow.js"></script>
+</head>
+<body>
+<main>
+  <a class="back" href="https://dahlia-music-school.github.io/">← 教材集トップへ</a>
+  <header>
+    <p class="brand">DAHLIA MUSIC SCHOOL</p>
+    <h1>コードネームマスター</h1>
+    <p class="sub">～メジャーコード編～ 基本形</p>
+  </header>
+
+  <div class="seg" id="modes" role="group" aria-label="モード">
+    <button data-v="learn" aria-pressed="true">学習</button>
+    <button data-v="keys" aria-pressed="false">鍵盤<br>チャレンジ</button>
+    <button data-v="name" aria-pressed="false">コードネーム<br>チャレンジ</button>
+  </div>
+  <div class="seg" id="levels" role="group" aria-label="レベル"></div>
+  <p class="lvdesc" id="lvdesc"></p>
+  <div class="pick" id="pick"></div>
+
+  <div class="stage">
+    <section class="card" aria-label="楽譜">
+      <div id="symbol"></div>
+      <div class="staffbox" id="staff"></div>
+      <div id="notes"></div>
+    </section>
+    <section class="card" aria-label="鍵盤と操作">
+      <svg id="kb" viewBox="0 0 560 160" role="group" aria-label="ピアノ鍵盤"></svg>
+      <p class="hint" id="hint"></p>
+      <div class="answers" id="answers"></div>
+      <div id="fb" role="status" aria-live="polite"></div>
+      <div class="ctrl">
+        <button class="btn" id="sound">♪ 和音を聴く</button>
+        <button class="btn" id="clear">選び直す</button>
+        <button class="btn primary" id="check">答え合わせ</button>
+        <button class="btn primary" id="next">次の問題 →</button>
+      </div>
+      <p class="score" id="score"></p>
+    </section>
+  </div>
+  <footer>DAHLIA MUSIC SCHOOL</footer>
+</main>
+
+<script>
+(function(){
+  // ---- データ: semis は中央ド(C4)からの半音数。根音が黒鍵のコードは♭表記に統一 ----
+  var CH=[
+    {n:"C", names:["ド","ミ","ソ"],      vf:["c/4","e/4","g/4"],   acc:[0,0,0],            semis:[0,4,7]},
+    {n:"F", names:["ファ","ラ","ド"],    vf:["f/4","a/4","c/5"],   acc:[0,0,0],            semis:[5,9,12]},
+    {n:"G", names:["ソ","シ","レ"],      vf:["g/4","b/4","d/5"],   acc:[0,0,0],            semis:[7,11,14]},
+    {n:"D", names:["レ","ファ♯","ラ"],   vf:["d/4","f#/4","a/4"],  acc:[0,"#",0],          semis:[2,6,9]},
+    {n:"E", names:["ミ","ソ♯","シ"],     vf:["e/4","g#/4","b/4"],  acc:[0,"#",0],          semis:[4,8,11]},
+    {n:"A", names:["ラ","ド♯","ミ"],     vf:["a/4","c#/5","e/5"],  acc:[0,"#",0],          semis:[9,13,16]},
+    {n:"D♭",names:["レ♭","ファ","ラ♭"], vf:["db/4","f/4","ab/4"], acc:["b",0,"b"],        semis:[1,5,8]},
+    {n:"E♭",names:["ミ♭","ソ","シ♭"],   vf:["eb/4","g/4","bb/4"], acc:["b",0,"b"],        semis:[3,7,10]},
+    {n:"A♭",names:["ラ♭","ド","ミ♭"],   vf:["ab/4","c/5","eb/5"], acc:["b",0,"b"],        semis:[8,12,15]},
+    {n:"B", names:["シ","レ♯","ファ♯"], vf:["b/4","d#/5","f#/5"], acc:[0,"#","#"],       semis:[11,15,18]},
+    {n:"B♭",names:["シ♭","レ","ファ"],  vf:["bb/4","d/5","f/5"],  acc:["b",0,0],          semis:[10,14,17]},
+    {n:"G♭",names:["ソ♭","シ♭","レ♭"],  vf:["gb/4","bb/4","db/5"],acc:["b","b","b"],     semis:[6,10,13]}
+  ];
+  var LV=["白・白・白（C・F・G）","白・黒・白（D・E・A）","黒・白・黒（D♭・E♭・A♭）","その他（B・B♭・G♭）","全12種類ランダム"];
+  var WHITES=[0,2,4,5,7,9,11,12,14,16,17,19,21,23];
+  var BLACKS=[[1,40],[3,80],[6,160],[8,200],[10,240],[13,320],[15,360],[18,440],[20,480],[22,520]];
+
+  var $=function(i){return document.getElementById(i)};
+  var st={mode:"learn",level:0,idx:0,sel:[],done:false,total:0,ok:0,okNow:false};
+  function pool(){return st.level===4?CH.map(function(_,i){return i}):[st.level*3,st.level*3+1,st.level*3+2]}
+  function cur(){return CH[st.idx]}
+
+  // ---- 音声（iPhone / iPad Safari 対応） ----
+  var ac=null,sil=null;
+  function wav(){
+    var n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),i;
+    function s(o,t){for(var k=0;k<t.length;k++)v.setUint8(o+k,t.charCodeAt(k))}
+    s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);
+    for(i=0;i<n;i++)b[44+i]=128;
+    var bin="";for(i=0;i<b.length;i++)bin+=String.fromCharCode(b[i]);
+    return "data:audio/wav;base64,"+btoa(bin);
+  }
+  // タップの中で音声をアンロックする。無音の <audio> を流し、再生カテゴリを「playback」にして
+  // サイレントスイッチがオンでも鳴るようにする。
+  function unlock(){
+    try{
+      if(ac&&ac.state==="running"&&sil&&!sil.paused)return;
+      if(navigator.audioSession)navigator.audioSession.type="playback";
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!ac&&AC)ac=new AC();
+      if(ac){
+        if(ac.state!=="running")ac.resume();
+        var sr=ac.createBufferSource();sr.buffer=ac.createBuffer(1,1,22050);sr.connect(ac.destination);sr.start(0);
+      }
+      if(!sil){sil=new Audio(wav());sil.loop=true;sil.setAttribute("playsinline","");sil.setAttribute("webkit-playsinline","")}
+      var p=sil.play();if(p&&p.catch)p.catch(function(){});
+    }catch(e){}
+  }
+  ["touchstart","touchend","pointerdown","mousedown","click","keydown"].forEach(function(n){document.addEventListener(n,unlock,{passive:true})});
+  function play(semis){
+    unlock();
+    if(!ac)return;
+    if(ac.state==="running")tone(semis);
+    else ac.resume().then(function(){tone(semis)}).catch(function(){});
+  }
+  // ピアノ風の音: 倍音ごとに減衰を変え、弦のわずかなうなりとハンマー音を加える（2教材共通）
+  var nbuf=null;
+  function piano(f,t,vol){
+    var out=ac.createGain(),lp=ac.createBiquadFilter();
+    lp.type="lowpass";lp.frequency.value=Math.min(9000,f*7+1200);lp.Q.value=.4;
+    out.gain.value=vol;out.connect(lp);lp.connect(ac.destination);
+    var T=Math.max(1,3.6-.55*Math.log2(f/65.4)),amps=[1,.6,.4,.24,.15,.09],k,s;
+    for(k=1;k<=6;k++){
+      var fk=f*k*Math.sqrt(1+.0005*k*k);if(fk>11000)break;
+      for(s=0;s<2;s++){
+        if(s&&k>3)continue;
+        var o=ac.createOscillator(),g=ac.createGain(),dur=T/(1+.7*(k-1));
+        o.type="sine";o.frequency.value=fk*(s?1.0008:1);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amps[k-1]*(s?.6:1),t+.004);
+        g.gain.setTargetAtTime(0,t+.004,dur/3);
+        o.connect(g);g.connect(out);o.start(t);o.stop(t+Math.min(dur*2.4,7));
+      }
+    }
+    if(!nbuf){nbuf=ac.createBuffer(1,Math.floor(ac.sampleRate*.05),ac.sampleRate);var d=nbuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    var ns=ac.createBufferSource(),bp=ac.createBiquadFilter(),ng=ac.createGain();
+    ns.buffer=nbuf;bp.type="bandpass";bp.frequency.value=Math.min(5000,f*4);bp.Q.value=.8;
+    ng.gain.setValueAtTime(.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.04);
+    ns.connect(bp);bp.connect(ng);ng.connect(out);ns.start(t);
+  }
+  function tone(semis){
+    try{
+      var t=ac.currentTime,n=semis.length;
+      semis.forEach(function(s){piano(261.6256*Math.pow(2,s/12),t,n>1?.16/Math.sqrt(n):.22)});
+    }catch(e){}
+  }
+
+  // ---- 大譜表（VexFlow / Bravura） ----
+  function drawStaff(c){
+    var box=$("staff"),V=window.Vex&&window.Vex.Flow;
+    if(!V){box.innerHTML='<p class="msg">楽譜ライブラリを読み込めませんでした。ネット接続を確認して開き直してください。</p>';return}
+    var color=getComputedStyle(document.body).color,W=170;
+    box.innerHTML="";
+    var r=new V.Renderer(box,V.Renderer.Backends.SVG);
+    r.resize(W,200);
+    var ctx=r.getContext();ctx.setFillStyle(color);ctx.setStrokeStyle(color);
+    var t=new V.Stave(10,0,W-20);t.addClef("treble").setContext(ctx).draw();
+    var b=new V.Stave(10,90,W-20);b.addClef("bass").setContext(ctx).draw();
+    new V.StaveConnector(t,b).setType(3).setContext(ctx).draw();
+    new V.StaveConnector(t,b).setType(1).setContext(ctx).draw();
+    new V.StaveConnector(t,b).setType(0).setContext(ctx).draw();
+    // 右手（ト音記号）はそのまま、左手（ヘ音記号）は1オクターブ下の同じ和音
+    function mkNote(keys,clef){
+      var n=new V.StaveNote({keys:keys,duration:"w",clef:clef});
+      c.acc.forEach(function(a,i){if(a)n.addModifier(new V.Accidental(a),i)});
+      n.setStyle({fillStyle:color,strokeStyle:color});
+      var v=new V.Voice({num_beats:4,beat_value:4});v.addTickable(n);
+      return v;
+    }
+    var lowKeys=c.vf.map(function(k){var p=k.split("/");return p[0]+"/"+(+p[1]-1)});
+    var vt=mkNote(c.vf,"treble"),vb=mkNote(lowKeys,"bass");
+    new V.Formatter().joinVoices([vt]).joinVoices([vb]).format([vt,vb],60);
+    vt.draw(ctx,t);vb.draw(ctx,b);
+    var s=box.querySelector("svg");
+    s.setAttribute("viewBox","0 22 "+W+" 178");
+    s.removeAttribute("width");s.removeAttribute("height");
+    s.style.width="100%";s.style.height="100%";
+  }
+
+  // ---- 鍵盤 ----
+  var NS="http://www.w3.org/2000/svg";
+  function labelFor(c,semi){
+    for(var i=0;i<3;i++)if(((c.semis[i]-semi)%12+12)%12===0)return c.names[i];
+    return "";
+  }
+  function keyboard(){
+    var c=cur(),on=[],bad=[],showLabel=true;
+    if(st.mode==="keys"&&!st.done){on=st.sel;showLabel=false}
+    else if(st.mode==="keys"&&st.done){
+      if(st.okNow)on=st.sel;
+      else{on=c.semis;bad=st.sel.filter(function(n){return c.semis.indexOf(n)<0})}
+    }else on=c.semis;
+    var kb=$("kb");kb.innerHTML="";
+    function mk(n,x,w,h,black){
+      var rc=document.createElementNS(NS,"rect");
+      rc.setAttribute("data-n",n);rc.setAttribute("x",x);rc.setAttribute("y",1);rc.setAttribute("width",w);rc.setAttribute("height",h);rc.setAttribute("rx",4);
+      var cls=black?"bk":"wk";
+      if(bad.indexOf(n)>=0)cls+=" bad";else if(on.indexOf(n)>=0)cls+=" on";
+      rc.setAttribute("class",cls);
+      kb.appendChild(rc);
+      return cls.indexOf("on")>=0;
+    }
+    function lab(n,x,y,black){
+      if(!showLabel)return;
+      var tx=labelFor(c,n);if(!tx)return;
+      var e=document.createElementNS(NS,"text");
+      e.setAttribute("x",x);e.setAttribute("y",y);e.setAttribute("font-size",black?11:14);
+      e.setAttribute("fill",black?"#fff":"#3b2a35");e.textContent=tx;kb.appendChild(e);
+    }
+    WHITES.forEach(function(n,i){if(mk(n,i*40,40,156,false))lab(n,i*40+20,146,false)});
+    BLACKS.forEach(function(p){if(mk(p[0],p[1]-12,24,97,true))lab(p[0],p[1],86,true)});
+  }
+
+  // ---- 画面更新 ----
+  function render(){
+    var c=cur(),m=st.mode,learn=m==="learn";
+    [].forEach.call($("modes").children,function(b){b.setAttribute("aria-pressed",b.dataset.v===m)});
+    [].forEach.call($("levels").children,function(b){b.setAttribute("aria-pressed",+b.dataset.v===st.level)});
+    $("lvdesc").textContent="LEVEL "+(st.level+1)+"　"+LV[st.level];
+
+    var pk=$("pick");pk.innerHTML="";pk.hidden=!learn;
+    if(learn)pool().forEach(function(i){
+      var b=document.createElement("button");b.textContent=CH[i].n;b.className=i===st.idx?"on":"";
+      b.onclick=function(){st.idx=i;render()};pk.appendChild(b);
+    });
+
+    $("symbol").textContent=(m==="name"&&!st.done)?"？":c.n;
+    $("notes").textContent=(learn||st.done)?c.names.join("・")+"　（長3度＋短3度）":"";
+    var showStaff=learn||st.done||m==="name";
+    if(showStaff)drawStaff(c);else $("staff").innerHTML='<p class="msg">答え合わせのあとに、楽譜が表示されます。</p>';
+    keyboard();
+
+    $("hint").textContent=m==="keys"&&!st.done?"根音から上へ、3つの鍵盤を選びましょう。もう一度押すと解除できます。":"鍵盤をタップすると、音が鳴ります。";
+
+    var an=$("answers");an.innerHTML="";
+    if(m==="name"&&!st.done)pool().forEach(function(i){
+      var b=document.createElement("button");b.textContent=CH[i].n;
+      b.onclick=function(){finish(i===st.idx)};an.appendChild(b);
+    });
+    $("sound").hidden=m==="keys"&&!st.done;
+    $("clear").hidden=m!=="keys"||st.done;
+    $("check").hidden=m!=="keys"||st.done;
+    $("next").hidden=learn||!st.done;
+    $("score").textContent=learn?"":st.ok+" / "+st.total+" 問 正解";
+  }
+
+  function valid(sel){
+    var s=sel.slice().sort(function(a,b){return a-b});
+    return s.length===3&&s[1]-s[0]===4&&s[2]-s[1]===3&&((s[0]%12)===(cur().semis[0]%12));
+  }
+  function finish(ok){
+    if(st.done)return;
+    st.done=true;st.total++;if(ok)st.ok++;st.okNow=ok;
+    render();
+    var c=cur(),fb=$("fb");
+    fb.className=ok?"ok":"ng";
+    fb.textContent=(ok?"🎉 正解！ ":"正解は "+c.n+" です。 ")+c.names.join("・");
+    if(!ok){var sb=$("staff");sb.classList.remove("shake");void sb.offsetWidth;sb.classList.add("shake")}
+    play(c.semis);
+  }
+  function newQuestion(){
+    var p=pool().filter(function(i){return i!==st.idx});
+    st.idx=p[Math.floor(Math.random()*p.length)];
+    st.sel=[];st.done=false;st.okNow=false;
+    $("fb").className="";$("fb").textContent="";
+    render();
+  }
+  function reset(){
+    st.total=0;st.ok=0;st.done=false;st.sel=[];st.okNow=false;
+    $("fb").className="";$("fb").textContent="";
+    if(st.mode==="learn"){st.idx=pool()[0];render()}
+    else{st.idx=-1;newQuestion()}
+  }
+
+  // ---- イベント ----
+  for(var i=0;i<5;i++){(function(i){
+    var b=document.createElement("button");b.textContent="LEVEL "+(i+1);b.dataset.v=i;
+    b.addEventListener("click",function(){st.level=i;reset()});$("levels").appendChild(b);
+  })(i)}
+  $("modes").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    st.mode=b.dataset.v;reset();
+  });
+  $("kb").addEventListener("click",function(e){
+    var r=e.target.closest("rect");if(!r)return;
+    var n=+r.getAttribute("data-n");
+    play([n]);
+    if(st.mode==="keys"&&!st.done){
+      var k=st.sel.indexOf(n);
+      if(k>=0)st.sel.splice(k,1);
+      else if(st.sel.length<3)st.sel.push(n);
+      else{$("fb").className="";$("fb").textContent="選べるのは3音までです。";return}
+      keyboard();
+      $("fb").className="";$("fb").textContent=st.sel.length+" / 3 音";
+    }
+  });
+  $("sound").onclick=function(){play(cur().semis)};
+  $("clear").onclick=function(){st.sel=[];keyboard();$("fb").className="";$("fb").textContent=""};
+  $("check").onclick=function(){
+    if(st.sel.length!==3){$("fb").className="";$("fb").textContent="3音選んでから、答え合わせを押してください。";return}
+    finish(valid(st.sel));
+  };
+  $("next").onclick=newQuestion;
+  // Vexflow の読み込みが遅れた場合に備えて、読み込み完了後にもう一度描画する
+  window.addEventListener("load",function(){render()});
+  reset();
+})();
+</script>
+
+<script>
+/* ふりがな: [漢字|よみ] の辞書にしたがって <ruby> を自動で付ける（画面が変わるたびに再適用） */
+(function(){
+  var D=["[大譜表|だいふひょう]","[教材集|きょうざいしゅう]","[教材|きょうざい][一覧|いちらん]","[教材|きょうざい]","[初級|しょきゅう]","[名前|なまえ]","[完成|かんせい]",
+  "[楽|たの]しく","[正解|せいかい]","[答|こた]え","[合|あ]わせ","[練習|れんしゅう]","[見|み]て","[譜読|ふよ]み","[読|よ]み[込|こ]めません","[追加|ついか]","[音楽|おんがく]","[音符|おんぷ]",
+  "ト[音記号|おんきごう]","ヘ[音記号|おんきごう]","ト[音|おん]","ヘ[音|おん]","[和音|わおん]","[根音|こんおん]","3[音|おん]","3 [音|おん]","[音|おと]",
+  "[順|じゅん]に","[鳴|な]ります","[出|で]る","[接続|せつぞく]","[最高|さいこう]","[楽譜|がくふ]","[確認|かくにん]","[直|なお]して","[開|ひら]き","[範囲|はんい]","[表示|ひょうじ]","[表記|ひょうき]","[連続|れんぞく]",
+  "[一度|いちど]","[押|お]す","[押|お]して","[上|うえ]へ","[他|た]","[全|ぜん]","[種類|しゅるい]","[問題|もんだい]","[問|もん]","[基本形|きほんけい]","[学習|がくしゅう]","[長|ちょう]3[度|ど]","[短|たん]3[度|ど]",
+  "[次|つぎ]","[白|しろ]","[黒|くろ]","[編|へん]","[聴|き]く","[解除|かいじょ]","[選|えら]び[直|なお]す","[選|えら]び","[選|えら]べる","[選|えら]んで","[鍵盤|けんばん]","[直|なお]す","[操作|そうさ]","[答え合わせ|こたえあわせ]"];
+  var map={},keys=[],SEG=/\[([^|\]]+)\|([^\]]+)\]|([^\[]+)/g;
+  D.forEach(function(s){var p=s.replace(/\[([^|\]]+)\|[^\]]+\]/g,"$1");map[p]=s;keys.push(p)});
+  keys.sort(function(a,b){return b.length-a.length});
+  var re=new RegExp(keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|"),"g");
+  var KANJI=/[一-鿿]/,SKIP={SCRIPT:1,STYLE:1,RT:1,RP:1,RUBY:1,TITLE:1,TEXTAREA:1,SVG:1};
+  function conv(node){
+    var t=node.nodeValue,last=0,m,frag=document.createDocumentFragment(),hit=false;
+    re.lastIndex=0;
+    while((m=re.exec(t))){
+      hit=true;
+      if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));
+      var s=map[m[0]],g;SEG.lastIndex=0;
+      while((g=SEG.exec(s))){
+        if(g[3]){frag.appendChild(document.createTextNode(g[3]))}
+        else{var r=document.createElement("ruby");r.appendChild(document.createTextNode(g[1]));var rt=document.createElement("rt");rt.textContent=g[2];r.appendChild(rt);frag.appendChild(r)}
+      }
+      last=m.index+m[0].length;
+    }
+    if(!hit)return;
+    if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));
+    node.parentNode.replaceChild(frag,node);
+  }
+  function walk(n){
+    if(n.nodeType===3){if(KANJI.test(n.nodeValue))conv(n);return}
+    if(n.nodeType!==1||SKIP[n.nodeName.toUpperCase()])return;
+    var c=n.firstChild,nx;
+    while(c){nx=c.nextSibling;walk(c);c=nx}
+  }
+  var cfg={childList:true,subtree:true,characterData:true},busy=false;
+  var mo=new MutationObserver(function(){
+    if(busy)return;busy=true;mo.disconnect();
+    try{walk(document.body)}finally{mo.observe(document.body,cfg);busy=false}
+  });
+  function start(){walk(document.body);mo.observe(document.body,cfg)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+</body>
+</html>
