@@ -373,9 +373,7 @@ h1,h2,h3{line-height:1.6}
     var svg=$("kb"),rg=kbRange(),wh=[],mi,i;
     for(mi=rg[0];mi<=rg[1];mi++)if(!isBlack(mi))wh.push(mi);
     var n=wh.length,marks=(S.mode==="learn"||S.mode==="chord")?kbMarks():{};
-    svg.setAttribute("viewBox","0 0 "+(n*KW)+" "+(KH+2));
-    svg.innerHTML="";
-    var x0={},textLayer=[];
+    var liveSvg=svg,x0={},textLayer=[];svg=document.createElementNS(NSV,"svg");   // 別の場所で描いてから一度に差し替える
     function fillFor(m,black){
       if(S.lit[m])return PLAYC;
       if(S.mode==="quiz5"){
@@ -412,7 +410,10 @@ h1,h2,h3{line-height:1.6}
     });
     // 画面の高さに合わせて、横長の画面で鍵盤が大きくなりすぎないようにする
     var ratio=(n*KW)/(KH+2),land=window.matchMedia&&window.matchMedia("(orientation:landscape) and (min-width:700px)").matches;
-    $("kbwrap").style.maxWidth="calc("+(land?"34":"40")+"vh * "+ratio.toFixed(3)+")";
+    liveSvg.setAttribute("viewBox","0 0 "+(n*KW)+" "+(KH+2));
+    liveSvg.replaceChildren.apply(liveSvg,[].slice.call(svg.childNodes));
+    var mw="calc("+(land?"34":"40")+"vh * "+ratio.toFixed(3)+")";
+    if($("kbwrap").style.maxWidth!==mw)$("kbwrap").style.maxWidth=mw;
   }
 
   // =====================================================================
@@ -494,19 +495,21 @@ h1,h2,h3{line-height:1.6}
     div.style.maxWidth="520px";
   }
   function renderScore(){
-    var host=$("score");host.innerHTML="";
+    var live=$("score"),wide=live.clientWidth>=720||$("scoreBox").clientWidth>=720;   // 幅は描き直す前に測る
+    var host=document.createElement("div");   // 画面に出していない場所で描き、できあがってから一度に差し替える（高さが一瞬0になってスクロール位置が飛ぶのを防ぐ）
+    function swap(){live.replaceChildren.apply(live,[].slice.call(host.childNodes))}
     $("scoreBox").hidden=false;
     var m=S.mode;
-    if(m==="quiz5"){$("scoreBox").hidden=true;return}
+    if(m==="quiz5"){$("scoreBox").hidden=true;live.innerHTML="";return}
     if(m==="quizpos"){
-      if(S.fmt==="kb"){$("scoreBox").hidden=true;return}
+      if(S.fmt==="kb"){$("scoreBox").hidden=true;live.innerHTML="";return}
     }
-    if(!(window.Vex&&window.Vex.Flow)){host.innerHTML='<p class="msg">楽譜ライブラリを読み込めませんでした。ネット接続を確認して開き直してください。</p>';return}
+    if(!(window.Vex&&window.Vex.Flow)){host.innerHTML='<p class="msg">楽譜ライブラリを読み込めませんでした。ネット接続を確認して開き直してください。</p>';swap();return}
     try{
-      if(m==="quizpos"){drawQuizStaff(host,POS[S.q4.pos]);return}
-      var wide=host.clientWidth>=720||$("scoreBox").clientWidth>=720;
+      if(m==="quizpos"){drawQuizStaff(host,POS[S.q4.pos]);swap();return}
       buildRows(m==="learn"?"melody":"chord",m==="learn"?(wide?4:2):3).forEach(function(r){drawRow(host,r)});
-    }catch(e){host.innerHTML='<p class="msg">楽譜を表示できませんでした。ページを開き直してください。</p>';if(window.console)console.error(e)}
+      swap();
+    }catch(e){host.innerHTML='<p class="msg">楽譜を表示できませんでした。ページを開き直してください。</p>';swap();if(window.console)console.error(e)}
   }
 
   // =====================================================================
