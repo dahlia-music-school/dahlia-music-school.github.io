@@ -63,7 +63,9 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .prompt{text-align:center;font-weight:700;font-size:1.12rem;margin:4px 0 2px}
 .score{background:#fff;border:3px solid var(--line);border-radius:18px;padding:4px;box-shadow:0 5px 0 var(--line);margin-bottom:8px}
 .score .srow{margin:0 auto;max-width:860px}
-.score .srow svg{display:block;width:100%;height:auto}
+.score{min-width:0;max-width:100%}
+.score .srow{min-width:0;max-width:100%}
+.score .srow svg{display:block;width:100%!important;height:auto!important;max-width:100%!important}
 .score .msg,.msg{margin:0;padding:10px 12px;text-align:center;color:var(--muted)}
 .names5{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 12px;font-size:1.6rem;font-weight:700;padding:14px 6px}
 .names5 span{padding:0 6px}
@@ -435,6 +437,12 @@ h1,h2,h3{line-height:1.6}
     for(i=0;i<ms.length;i+=perRow)rows.push({measures:ms.slice(i,i+perRow),time:kind==="melody"&&i===0,last:kind==="chord"&&i+perRow>=ms.length,chord:kind==="chord"});
     return rows;
   }
+  // 楽譜ライブラリが付ける固定の幅・高さ（style含む）を外し、親要素の幅に合わせて縦横比のまま拡大縮小させる
+  function fitSvg(svg){
+    svg.removeAttribute("width");svg.removeAttribute("height");
+    svg.style.width="100%";svg.style.height="auto";svg.style.maxWidth="100%";
+    svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  }
   function drawRow(host,row){
     var V=window.Vex.Flow,p=P(),div=document.createElement("div");div.className="srow";host.appendChild(div);
     var tmp=new V.Stave(0,0,400);tmp.addClef("treble").addKeySignature(p.vex);if(row.time)tmp.addTimeSignature("4/4");
@@ -476,7 +484,7 @@ h1,h2,h3{line-height:1.6}
       }
       x+=w;
     });
-    var svg=div.querySelector("svg");svg.setAttribute("viewBox","0 0 "+total+" "+H);svg.removeAttribute("width");svg.removeAttribute("height");
+    var svg=div.querySelector("svg");svg.setAttribute("viewBox","0 0 "+total+" "+H);svg.removeAttribute("width");svg.removeAttribute("height");fitSvg(svg);
   }
   function drawQuizStaff(host,p){
     var V=window.Vex.Flow,div=document.createElement("div");div.className="srow";host.appendChild(div);
@@ -491,11 +499,12 @@ h1,h2,h3{line-height:1.6}
     var v=new V.Voice({num_beats:5,beat_value:4});v.addTickables(notes);
     new V.Formatter().joinVoices([v]).format([v],t.getNoteEndX()-t.getNoteStartX()-20);
     v.draw(ctx,t);
-    var svg=div.querySelector("svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.removeAttribute("width");svg.removeAttribute("height");
+    var svg=div.querySelector("svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.removeAttribute("width");svg.removeAttribute("height");fitSvg(svg);
     div.style.maxWidth="520px";
   }
   function renderScore(){
-    var live=$("score"),wide=live.clientWidth>=720||$("scoreBox").clientWidth>=720;   // 幅は描き直す前に測る
+    $("scoreBox").hidden=false;
+    var live=$("score"),boxW=$("scoreBox").clientWidth,wide=live.clientWidth>=720||boxW>=720;   // 幅は描き直す前に測る
     var host=document.createElement("div");   // 画面に出していない場所で描き、できあがってから一度に差し替える（高さが一瞬0になってスクロール位置が飛ぶのを防ぐ）
     function swap(){live.replaceChildren.apply(live,[].slice.call(host.childNodes))}
     $("scoreBox").hidden=false;
@@ -507,7 +516,7 @@ h1,h2,h3{line-height:1.6}
     if(!(window.Vex&&window.Vex.Flow)){host.innerHTML='<p class="msg">楽譜ライブラリを読み込めませんでした。ネット接続を確認して開き直してください。</p>';swap();return}
     try{
       if(m==="quizpos"){drawQuizStaff(host,POS[S.q4.pos]);swap();return}
-      buildRows(m==="learn"?"melody":"chord",m==="learn"?(wide?4:2):3).forEach(function(r){drawRow(host,r)});
+      buildRows(m==="learn"?"melody":"chord",m==="learn"?(wide?4:2):(boxW>=560?3:2)).forEach(function(r){drawRow(host,r)});
       swap();
     }catch(e){host.innerHTML='<p class="msg">楽譜を表示できませんでした。ページを開き直してください。</p>';swap();if(window.console)console.error(e)}
   }
@@ -775,7 +784,8 @@ h1,h2,h3{line-height:1.6}
   $("bNext5").onclick=function(){newQ5();renderAll()};
   $("bNext4").onclick=function(){newQ4();renderAll()};
   window.addEventListener("pagehide",function(){stopAuto()});
-  var rs;window.addEventListener("resize",function(){clearTimeout(rs);rs=setTimeout(function(){if(S.mode==="learn"||S.mode==="chord"||(S.mode==="quizpos"&&S.fmt==="score")){renderScore()}drawKB()},200)});
+  window.addEventListener("orientationchange",function(){setTimeout(function(){window.dispatchEvent(new Event("resize"))},300)});
+  var rs,lastW=window.innerWidth;window.addEventListener("resize",function(){clearTimeout(rs);rs=setTimeout(function(){var wChanged=window.innerWidth!==lastW;lastW=window.innerWidth;if(!wChanged)return;if(S.mode==="learn"||S.mode==="chord"||(S.mode==="quizpos"&&S.fmt==="score")){renderScore()}drawKB()},200)});
 
   preload();
   renderAll();
